@@ -14,8 +14,6 @@ dist/
 .ipynb_checkpoints
 
 # Project Specific
-anchor_ice_data.csv
-model.pkl
 .streamlit/
 *.log
 
