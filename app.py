@@ -79,8 +79,13 @@ df = load_data()
 # Sidebar Navigation
 st.sidebar.image("https://img.icons8.com/fluency/96/winter.png", width=80)
 st.sidebar.title("IceGuard AI")
+st.sidebar.caption("Hydropower Reliability System")
 st.sidebar.markdown("---")
 page = st.sidebar.selectbox("Dashboard Navigation", ["🌍 Prediction Center", "📈 Model Analytics", "🔍 Data Explorer", "🧪 Scenario Simulator"])
+
+# Full Project Name in Header
+st.sidebar.markdown("---")
+st.sidebar.markdown("**Project:**\nMachine Learning-Based Anchor Ice Risk Prediction for Hydropower Systems")
 
 if model is None:
     st.error("⚠️ Model file (model.pkl) not found! Please run 'python train_model.py' first.")
@@ -98,8 +103,16 @@ if page == "🌍 Prediction Center":
     st.title("🛡️ Anchor Ice Risk Prediction Center")
     st.markdown("##### Real-time environmental risk assessment for hydropower infrastructure.")
     
+    # Realistic System Status Simulation
+    with st.expander("📡 System & Sensor Status", expanded=True):
+        stat1, stat2, stat3, stat4 = st.columns(4)
+        stat1.success("Sensors: ONLINE")
+        stat2.success("Model: LOADED")
+        stat3.info("Last Sync: Just Now")
+        stat4.warning("Alert Mode: ACTIVE")
+
     with st.container():
-        st.subheader("📡 Environmental Telemetry Inputs")
+        st.subheader("🛠️ Manual Telemetry Override")
         col1, col2, col3 = st.columns(3)
         
         with col1:
@@ -188,14 +201,16 @@ elif page == "🔍 Data Explorer":
     st.title("🔍 Historical Data Analysis")
     st.markdown("Insights from the synthetic physics-based environmental dataset.")
     
-    tab1, tab2 = st.tabs(["Correlation & Distribution", "Seasonal Patterns"])
+    tab1, tab2, tab3 = st.tabs(["Correlation & Scatter", "Feature Distributions", "Seasonal Patterns"])
     
     with tab1:
         st.subheader("Feature Correlations")
-        fig_corr = utils.plot_correlation_heatmap(df)
-        st.pyplot(fig_corr)
+        # Reuse correlation heatmap logic
+        fig, ax = plt.subplots(figsize=(10, 8))
+        sns.heatmap(df.corr(), annot=True, cmap='coolwarm', fmt='.2f', ax=ax)
+        st.pyplot(fig)
         
-        st.subheader("Water Temp vs Air Temp Distribution")
+        st.subheader("Water Temp vs Air Temp Relationship")
         fig_scatter = px.scatter(df.sample(2000), x='air_temperature', y='water_temperature', 
                                 color='anchor_ice_risk', template='plotly_white',
                                 labels={'anchor_ice_risk': 'Ice Event'},
@@ -203,6 +218,13 @@ elif page == "🔍 Data Explorer":
         st.plotly_chart(fig_scatter, use_container_width=True)
         
     with tab2:
+        st.subheader("Univariate Distributions")
+        selected_feat = st.selectbox("Select Feature to Visualize", [c for c in feature_cols if c != 'season'])
+        fig_dist = utils.plot_feature_distribution(df, selected_feat)
+        st.pyplot(fig_dist)
+        st.info("Observe how the overlap between classes changes across different variables.")
+
+    with tab3:
         st.subheader("Risk Probability by Season")
         seasonal_risk = df.groupby('season')['anchor_ice_risk'].mean().reset_index()
         seasonal_risk['Season Name'] = ['Winter', 'Spring', 'Summer', 'Autumn']

@@ -32,8 +32,8 @@ def get_classification_report_df(y_true, y_pred):
     report = classification_report(y_true, y_pred, output_dict=True)
     return pd.DataFrame(report).transpose()
 
-def plot_correlation_heatmap(df):
-    fig, ax = plt.subplots(figsize=(12, 10))
-    sns.heatmap(df.corr(), annot=True, cmap='coolwarm', fmt='.2f', ax=ax)
-    ax.set_title('Feature Correlation Heatmap')
+def plot_feature_distribution(df, feature):
+    fig, ax = plt.subplots(figsize=(10, 6))
+    sns.histplot(data=df, x=feature, hue='anchor_ice_risk', kde=True, ax=ax, palette='coolwarm')
+    ax.set_title(f'Distribution of {feature.replace("_", " ").title()} by Risk Class')
     return fig
