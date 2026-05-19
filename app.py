@@ -8,6 +8,7 @@ import seaborn as sns
 import plotly.express as px
 import utils
 from data_generator import generate_data
+from train_model import train_pipeline
 
 # Set page config
 st.set_page_config(
@@ -58,9 +59,14 @@ st.markdown("""
 @st.cache_resource
 def load_model():
     model_path = os.path.join(os.path.dirname(__file__), "model.pkl")
-    if os.path.exists(model_path):
-        return joblib.load(model_path)
-    return None
+    if not os.path.exists(model_path):
+        with st.status("🚀 First run detected: Training model...", expanded=True) as status:
+            st.write("Generating synthetic physics-based dataset...")
+            st.write("Training XGBoost Classifier...")
+            train_pipeline()
+            status.update(label="✅ Model trained and loaded!", state="complete", expanded=False)
+    
+    return joblib.load(model_path)
 
 # Helper to load data
 @st.cache_data
