@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv
+venv/
+ENV/
+env/
+build/
+dist/
+*.egg-info/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Project Specific
+anchor_ice_data.csv
+model.pkl
+.streamlit/
+*.log
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
